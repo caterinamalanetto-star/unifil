@@ -12,6 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="../assets/radar.js"></script>
 <script src="../assets/unifil.js"></script>
+<style>.r-cred a{color:inherit}</style>
 </head>
 <body>
 <main class="radar">
@@ -19,6 +20,7 @@
 <figure class="r-chart" id="race"></figure>
 <div class="r-key"><span><i class="sw" style="background:var(--blue);border-radius:50%"></i>Paese favorevole</span><span><i class="sw sw--ring" style="border-color:var(--grey-light)"></i>Altri membri</span><span><i class="sw" style="background:var(--red)"></i>Voti contrari con diritto di veto</span></div>
 <p class="r-note">I voti di prova sono informali e segreti: i numeri sono quelli riportati dalla stampa. Un voto contrario di un membro permanente è letto come un possibile veto. La prossima votazione è prevista il 16 dicembre.</p>
+<p class="r-note r-cred">Foto, ritagliate. Grynspan: ANSA. Nusseibeh: <a href="https://commons.wikimedia.org/wiki/File:Lana_Zaki_Nusseibeh_-_2024_(P064213-876517).jpg" target="_blank" rel="noopener">Jennifer Jacquemart / © Unione europea, 2024</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Rodrigues Birkett: <a href="https://commons.wikimedia.org/wiki/File:Carolyn_Rodrigues-Birkett_in_April_2026.jpg" target="_blank" rel="noopener">Dean Calma / IAEA</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Grossi: <a href="https://commons.wikimedia.org/wiki/File:Rafael_Mariano_Grossi_(00110002)_(51192184415).jpg" target="_blank" rel="noopener">Dean Calma / IAEA</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>.</p>
 <footer class="r-foot"><span>Fonte: Wisevoter (10 dicembre 2026); Jerusalem Post</span><span>Elaborazione Radar – QN</span></footer>
 </main>
 <script>
@@ -27,23 +29,27 @@ var R=Radar, fmt=function(v){return R.fmt(v,0);};
 R.loadCSV("../data/segretario.csv").then(function(rows){
 var host=document.getElementById("race");
 R.responsive(host,function(W,phase){
- var rh=72, H=rows.length*rh;
+ var rh=104, H=rows.length*rh;
  d3.select(host).selectAll("svg").remove();
  var svg=d3.select(host).append("svg").attr("width",W).attr("height",H).attr("role","img");
  svg.append("title").text("Grynspan ha 11 voti favorevoli e 2 contrari di membri permanenti; nessuno dei primi quattro candidati è senza voti contrari con diritto di veto");
  var step=Math.min(26,(W-12)/19);
+ var FOTO={"Rebeca Grynspan":"grynspan","Lana Nusseibeh":"nusseibeh","Carolyn Rodrigues Birkett":"rodrigues-birkett","Rafael Grossi":"grossi"};
+ var defs=svg.append("defs"); defs.append("clipPath").attr("id","tondo").attr("clipPathUnits","objectBoundingBox").append("circle").attr("cx",.5).attr("cy",.5).attr("r",.5);
  rows.forEach(function(d,r){
   var f=R.num(d["Favorevoli"]), v=R.num(d["Veti"]);
   var g=svg.append("g").attr("transform","translate(0,"+r*rh+")");
-  g.append("text").attr("y",16).attr("class","series-label").text(d["Candidato"]);
-  g.append("text").attr("y",32).attr("class","series-label--sub").text(d["Paese"]+" · "+f+" favorevoli, "+v+(v===1?" contrario":" contrari")+" con veto");
+  g.append("image").attr("href","../assets/foto/"+FOTO[d["Candidato"]]+".jpg").attr("x",0).attr("y",2).attr("width",58).attr("height",58).attr("clip-path","url(#tondo)");
+  g.append("text").attr("x",70).attr("y",18).attr("class","series-label").text(d["Candidato"]);
+  g.append("text").attr("x",70).attr("y",35).attr("class","series-label--sub").text(d["Paese"]);
+  g.append("text").attr("x",70).attr("y",51).attr("class","series-label--sub").text(f+" favorevoli, "+v+(v===1?" contrario":" contrari")+" con veto");
   d3.range(15).forEach(function(i){
-   var c=g.append("circle").attr("cx",step/2+i*step).attr("cy",50).attr("r",step*0.34).style("stroke-width",1.5)
+   var c=g.append("circle").attr("cx",step/2+i*step).attr("cy",78).attr("r",step*0.34).style("stroke-width",1.5)
      .style("stroke",i<f?"var(--blue)":"var(--grey-light)");
    R.enter(c,phase,function(s){s.style("fill","var(--bg)");},function(s){s.style("fill",i<f?"var(--blue)":"var(--bg)");},r*200+i*40);
   });
   d3.range(v).forEach(function(i){
-   var q=g.append("g").attr("transform","translate("+(step/2+(15.6+i)*step)+",50)").append("g").attr("class","u-bob").style("animation-delay",(-i*0.4-r*0.3)+"s");
+   var q=g.append("g").attr("transform","translate("+(step/2+(15.6+i)*step)+",78)").append("g").attr("class","u-bob").style("animation-delay",(-i*0.4-r*0.3)+"s");
    q.append("rect").attr("x",-step*0.34).attr("y",-step*0.34).attr("width",step*0.68).attr("height",step*0.68).attr("rx",2).style("fill","var(--red)");
   });
  });
