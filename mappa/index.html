@@ -61,12 +61,12 @@ function draw(anim){
  var e=svg.select(".eu").selectAll("g.e").data(eu);
  var ee=e.enter().append("g").attr("class","e"); ee.append("g").attr("class","u-walk").html(U.person("var(--red-2)"));
  ee.merge(e).transition().duration(t).delay(function(d,i){return t?300+i*150:0;}).attr("transform",function(d){var p=pos(d);return "translate("+p[0]+","+(p[1]+10)+")";}).style("opacity",step===2?1:0);
- var lab=[["Mar Mediterraneo",[35.07,33.47],[34.98,34.05],"sea"],["ISRAELE",[35.33,33.015],[35.25,33.02],""],["SIRIA",[35.86,33.38],[36.38,33.75],""],
-  ["Fiume Litani",[35.62,33.42],[35.98,33.77],"river"],["Linea Blu",[35.56,33.07],[35.50,33.04],""],["Tiro",[35.19,33.27],[35.17,33.25],"city"],["Beirut",[35.50,33.89],[35.47,33.89],"city"]];
+ var lab=[["Mar Mediterraneo",[35.07,33.47],[34.98,34.05],"sea"],["ISRAELE",[35.33,33.015],[35.0,32.99],""],["SIRIA",[35.915,33.35],[36.32,33.58],""],
+  ["Fiume Litani",[35.62,33.42],[35.50,33.43],"river"],["Linea Blu",[35.56,33.07],[35.70,33.12],""],["Tiro",[35.19,33.27],[35.17,33.25],"city"],["Beirut",[35.50,33.89],[35.47,33.89],"city"]];
  var l=svg.select(".lab").selectAll("text").data(lab);
  l.enter().append("text").text(function(d){return d[0];}).style("font-size","12px").style("paint-order","stroke").style("stroke","var(--bg)").style("stroke-width","3px")
   .style("fill",function(d){return d[3]==="river"?"var(--blue)":d[3]?"var(--ink-2)":"var(--ink)";}).style("font-weight",function(d){return d[3]?500:600;}).style("font-style",function(d){return d[3]==="sea"||d[3]==="river"?"italic":"normal";})
-  .merge(l).attr("text-anchor",function(d){return d[0]==="Tiro"||d[0]==="Beirut"||(step===2&&(d[0]==="ISRAELE"||d[0]==="Fiume Litani"))?"end":"start";})
+  .merge(l).attr("text-anchor",function(d){return d[0]==="Tiro"||d[0]==="Beirut"||(step<2&&d[0]==="SIRIA")||(step===2&&(d[0]==="ISRAELE"||d[0]==="Fiume Litani"))?"end":"start";})
   .transition().duration(t).attr("x",function(d){return pos(d[step<2?1:2])[0];}).attr("y",function(d){return pos(d[step<2?1:2])[1];})
   .style("opacity",function(d){return d[0]==="Beirut"&&step<2?0:1;});
  d3.select("#txt").text(T[step]); d3.select("#key").html(K[step]);
