@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quasi mezzo secolo di Unifil, e che cosa succede adesso – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/unifil.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../assets/unifil.js"></script>
+<style>.tl{list-style:none;margin:20px 0 0;padding:0 0 0 22px;position:relative}
+.tl:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:var(--rule)}
+.tl li{position:relative;padding:0 0 6px}
+.tl li:before{content:"";position:absolute;left:-22px;top:9px;width:8px;height:8px;border-radius:50%;border:2px solid var(--blue);background:var(--blue)}
+.tl li.attesa:before,.tl li.proposta:before{background:var(--bg)}
+.tl li.proposta:before{border-style:dotted}
+.tl li.key:before{border-color:var(--red);background:var(--red)}
+.tl button{all:unset;cursor:pointer;display:block;width:100%;padding:4px 0}
+.tl button:focus-visible{outline:2px solid var(--blue)}
+.tl .d{display:block;font-size:12px;color:var(--ink-2)}
+.tl .t{font-size:15px;font-weight:600}
+.tl p{font-size:14px;line-height:1.5;margin:2px 0 8px}</style>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Quasi mezzo secolo di Unifil, e che cosa succede adesso</h1><p class="r-sub">Tocca una data. I cerchi vuoti sono passaggi ancora da compiere</p></header>
+<div class="u-scene" aria-hidden="true"><svg viewBox="0 0 728 84" preserveAspectRatio="xMidYMax slice" id="scene"></svg></div>
+<ol class="tl" id="tl"></ol>
+<footer class="r-foot"><span>Fonte: Nazioni Unite; Consiglio dell’Ue; Associated Press; Agence France-Presse; Jerusalem Post</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar, fmt=function(v){return R.fmt(v,0);};
+var sc='<path d="M0 68H728" style="stroke:var(--rule);fill:none"/>';
+for(var i=0;i<9;i++) sc+='<g transform="translate('+(150+i*52)+',68) scale(1.25)"><g class="u-walk" style="animation-delay:'+(-i*0.23)+'s">'+U.person("var(--blue)")+'</g></g>';
+d3.select("#scene").html(sc);
+R.loadCSV("../data/tappe.csv").then(function(rows){
+var li=d3.select("#tl").selectAll("li").data(rows).enter().append("li").attr("class",function(d){return d.Stato;});
+var bt=li.append("button").attr("type","button").attr("aria-expanded","false");
+bt.append("span").attr("class","d").text(function(d){return d.Data;});
+bt.append("span").attr("class","t").text(function(d){return d.Titolo;});
+li.append("p").text(function(d){return d.Testo;}).attr("hidden",true);
+function open(n){var o=n.querySelector("button").getAttribute("aria-expanded")==="true";n.querySelector("button").setAttribute("aria-expanded",!o);n.querySelector("p").hidden=o;R.scheduleHeight();}
+li.select("button").on("click",function(){open(this.parentNode);});
+li.filter(function(d){return d.Data==="31 dicembre 2026";}).classed("key",true).each(function(){open(this);});
+}).catch(function(e){R.fail("#tl",e);});
+})();
+</script>
+</body>
+</html>

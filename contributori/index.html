@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’Italia è il primo Paese dell’Unifil – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/unifil.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../assets/unifil.js"></script>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">L’Italia è il primo Paese dell’Unifil</h1><p class="r-sub">Militari nella missione per Paese, al 4 novembre 2026</p></header>
+<div class="r-big" id="big"><span class="r-big__num" id="num">0</span><span class="r-big__label">militari italiani su 7.485, forniti da 45 Paesi</span></div>
+<figure class="r-chart" id="bars"></figure>
+<p class="r-note">“Altri 39 Paesi” è calcolato come differenza tra il totale e i primi sei.</p>
+<footer class="r-foot"><span>Fonte: Nazioni Unite, Unifil, Paesi contributori</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar, fmt=function(v){return R.fmt(v,0);};
+R.onFirstView(document.getElementById("big"),function(){R.countUp(d3.select("#num"),761,fmt,"play");});
+R.loadCSV("../data/contributori.csv").then(function(rows){
+var data=rows.map(function(r){return {k:r["Paese"],v:R.num(r["Militari"])};});
+var host=document.getElementById("bars"), tip=R.tooltip(host), tot=d3.sum(data,function(d){return d.v;});
+R.responsive(host,function(W,phase){
+ var top=data.slice(0,6), rh=38, H=rh*6+44, m=92, x=d3.scaleLinear([0,761],[0,W-m-64]);
+ d3.select(host).selectAll("svg").remove();
+ var svg=d3.select(host).append("svg").attr("width",W).attr("height",H).attr("role","img");
+ svg.append("title").text("L’Italia fornisce 761 militari su "+fmt(tot)+", davanti a Indonesia (757) e Spagna (667)");
+ top.forEach(function(d,i){
+  var g=svg.append("g").attr("transform","translate(0,"+i*rh+")").attr("class","mark");
+  var c=i===0?"var(--red)":"var(--blue)";
+  g.append("text").attr("x",m-10).attr("y",20).attr("text-anchor","end").attr("class","series-label").text(d.k);
+  var bar=g.append("path").style("fill",c);
+  R.enter(bar,phase,function(s){s.attr("d",R.barPathH(m,6,0.1,22,2));},function(s){s.attr("d",R.barPathH(m,6,x(d.v),22,2));},i*90);
+  var tail=g.append("g"); tail.append("g").attr("class","u-bob").style("animation-delay",(-i*0.4)+"s").html(U.helmet(c));
+  tail.append("text").attr("x",16).attr("y",5).attr("class","val-label").text(fmt(d.v));
+  R.enter(tail,phase,function(s){s.attr("transform","translate("+(m+13)+",17)");},function(s){s.attr("transform","translate("+(m+x(d.v)+16)+",17)");},i*90);
+  g.append("rect").attr("class","hit").attr("width",W).attr("height",rh)
+   .on("pointerenter pointerdown",function(ev){svg.selectAll(".mark").classed("is-dimmed",function(){return this!==g.node();});var p=d3.pointer(ev,host);tip.show(R.tipHTML({title:d.k,value:fmt(d.v),unit:"militari",note:R.pct(d.v/tot)+" del totale"}),p[0],p[1]);})
+   .on("pointerleave",function(){svg.selectAll(".mark").classed("is-dimmed",false);tip.hide();});
+ });
+ svg.append("text").attr("x",m).attr("y",rh*6+24).attr("class","val-label val-label--muted").text("Altri 39 Paesi: "+fmt(data[6].v));
+});
+R.dismissOutside(host,function(){tip.hide();d3.select(host).selectAll(".mark").classed("is-dimmed",false);});
+}).catch(function(e){R.fail("#bars",e);});
+})();
+</script>
+</body>
+</html>

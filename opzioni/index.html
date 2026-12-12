@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le tre ipotesi dell’Onu sono tutte più piccole della missione di oggi – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/unifil.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../assets/unifil.js"></script>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Le tre ipotesi dell’Onu sono tutte più piccole della missione di oggi</h1><p class="r-sub">Persone in uniforme: l’Unifil al 4 novembre e le tre opzioni proposte da Guterres a giugno per una nuova presenza</p></header>
+<div class="u-steps" role="group" aria-label="Scenario"></div>
+<div class="r-big"><span class="r-big__num" id="num">7.485</span><span class="r-big__label" id="lab"></span></div>
+<figure class="r-chart" id="grid"></figure>
+<p class="r-note">Ogni casco vale circa 100 persone. Il Consiglio di sicurezza non ha approvato nessuna delle tre ipotesi.</p>
+<footer class="r-foot"><span>Fonte: Lettera del Segretario generale Onu S/2026/453; Nazioni Unite, Paesi contributori</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar, fmt=function(v){return R.fmt(v,0);};
+R.loadCSV("../data/opzioni.csv").then(function(rows){
+var host=document.getElementById("grid"), cur=0, prev=7485;
+var names=["Oggi","Ipotesi 1","Ipotesi 2","Ipotesi 3"];
+function draw(){
+ var W=Math.floor(host.clientWidth), cols=W<520?15:25, cw=W/cols, ch=24, total=75, H=Math.ceil(total/cols)*ch+6;
+ var svg=d3.select(host).select("svg"); if(svg.empty()){svg=d3.select(host).append("svg").attr("role","img");svg.append("title");}
+ svg.attr("width",W).attr("height",H);
+ var v=R.num(rows[cur]["Persone"]), n=Math.round(v/100);
+ svg.select("title").text(names[cur]+": "+fmt(v)+" persone in uniforme");
+ var s=svg.selectAll("g.h").data(d3.range(total));
+ var en=s.enter().append("g").attr("class","h"); en.append("g").attr("class","u-bob").style("animation-delay",function(i){return (-(i%11)*0.2)+"s";}).html(U.helmet());
+ var all=en.merge(s).attr("transform",function(i){return "translate("+((i%cols)*cw+cw/2)+","+(Math.floor(i/cols)*ch+12)+") scale("+Math.min(1,cw/24)+")";});
+ all.select("g").transition().duration(R.reduced?0:400).delay(function(i){return R.reduced?0:i*6;}).style("opacity",function(i){return i<n?1:0.14;});
+ var el=d3.select("#num"), from=prev; prev=v;
+ if(R.reduced) el.text(fmt(v)); else el.transition().duration(700).tween("t",function(){var it=d3.interpolateNumber(from,v),self=this;return function(t){self.textContent=fmt(it(t));};});
+ d3.select("#lab").text(cur===0?"militari di 45 Paesi nell’Unifil":"persone in uniforme nell’"+names[cur].toLowerCase()+", circa "+R.fmt((1-v/7485)*100,0)+"% in meno di oggi");
+ R.scheduleHeight();
+}
+var b=d3.select(".u-steps").selectAll("button").data(names).enter().append("button").attr("type","button").attr("aria-pressed",function(d,i){return i===0;}).text(function(d){return d;});
+b.each(function(_,i){d3.select(this).on("click",function(){cur=i;b.attr("aria-pressed",function(__,j){return j===i;});draw();});});
+draw(); window.addEventListener("resize",draw);
+}).catch(function(e){R.fail("#grid",e);});
+})();
+</script>
+</body>
+</html>

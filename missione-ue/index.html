@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La missione europea addestra e consiglia, non sostituisce i caschi blu – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/unifil.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../assets/unifil.js"></script>
+<style>.who{font-size:14px;line-height:1.5;margin:8px 0 0;padding-left:18px}.who li{margin:0 0 4px}</style>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">La missione europea addestra e consiglia, non sostituisce i caschi blu</h1><p class="r-sub">Eusm Libano: istituita il 12 ottobre 2026, in attesa della decisione di avvio. Durerà tre anni dall’avvio</p></header>
+<div class="u-steps" role="group" aria-label="Pilastri"><button type="button" aria-pressed="true">Parte militare</button><button type="button" aria-pressed="false">Parte civile</button></div>
+<div class="u-scene" style="height:170px" aria-hidden="true"><svg viewBox="0 0 360 170" id="scene"></svg></div>
+<p class="u-text" id="txt" aria-live="polite"></p>
+<ul class="who" id="who"></ul>
+<div class="r-big"><span class="r-big__num" id="num"></span><span class="r-big__unit">milioni di euro</span><span class="r-big__label" id="lab"></span></div>
+<p class="r-note">Il numero delle persone impiegate non è indicato nella decisione. Le spese militari diverse dai costi comuni sono a carico dei singoli Stati.</p>
+<footer class="r-foot"><span>Fonte: Decisione (Pesc) 2026/2296 del Consiglio dell’Unione europea</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar, fmt=function(v){return R.fmt(v,0);};
+var st="stroke:var(--rule);fill:none";
+var mil='<g transform="translate(0,140)">'+U.waves(-40,200,0)+U.waves(-60,200,12)+'</g><g transform="translate(90,132)"><g class="u-sail">'+U.boat("var(--blue)")+'</g></g>'
++'<g transform="translate(250,40) scale(1.3)"><g class="u-fly">'+U.drone("var(--grey-2)")+'</g></g>'
++'<g transform="translate(95,55)"><circle r="34" style="'+st+'"/><circle r="17" style="'+st+'"/><g class="u-sweep"><path d="M0 0V-34A34 34 0 0 1 29 -17Z" style="fill:var(--blue-4);opacity:.6"/></g><circle class="u-pulse" cx="-14" cy="-10" r="4" style="fill:var(--red)"/></g>'
++'<path d="M190 150H360" style="'+st+'"/>';
+for(var i=0;i<4;i++) mil+='<g transform="translate('+(220+i*36)+',150) scale(1.4)"><g class="u-walk" style="animation-delay:'+(-i*0.3)+'s">'+U.person("var(--blue)")+'</g></g>';
+var civ='<path d="M0 150H360" style="'+st+'"/><path d="M14 150V60h70M70 60v40M20 60l20 -18h10l34 18" style="stroke:var(--grey-2);stroke-width:4;fill:none"/><g transform="translate(70,100)"><g class="u-bob"><rect x="-12" y="0" width="24" height="15" style="fill:var(--blue-3)"/></g></g>'
++'<rect x="96" y="130" width="24" height="20" style="fill:var(--blue)"/><rect x="122" y="130" width="24" height="20" style="fill:var(--blue-4)"/><rect x="109" y="110" width="24" height="20" style="fill:var(--grey-3)"/>';
+for(var j=0;j<5;j++) civ+='<g transform="translate('+(182+j*38)+',150) scale(1.5)"><g class="u-walk" style="animation-delay:'+(-j*0.25)+'s">'+U.person("var(--grey-dark)")+'</g></g>';
+var P=[{svg:mil,txt:"Lavora con le Forze armate libanesi.",who:["Reggimenti di frontiera: sorveglianza, pattugliamento, contrasto al contrabbando","Intelligence, sorveglianza e ricognizione, compreso l’uso dei droni","Sicurezza marittima: controllo delle coste, ricerca e soccorso"],num:2.88,lab:"per i costi comuni nei primi sei mesi"},
+{svg:civ,txt:"Lavora con le Forze di sicurezza interna libanesi.",who:["Reparti mobili e gendarmeria: ordine pubblico, antiterrorismo, anticontrabbando","Sicurezza dei porti","Istituto di formazione, anche sui reati informatici"],num:4.3,lab:"per i primi sei mesi, a carico del bilancio dell’Ue"}];
+function show(i){var p=P[i];d3.select("#scene").html(p.svg);d3.select("#txt").text(p.txt);d3.select("#who").html(p.who.map(function(t){return "<li>"+t+"</li>";}).join(""));d3.select("#num").text(R.fmt(p.num,i?1:2));d3.select("#lab").text(p.lab);R.scheduleHeight();}
+d3.selectAll(".u-steps button").each(function(_,i){d3.select(this).on("click",function(){d3.selectAll(".u-steps button").attr("aria-pressed",function(__,j){return j===i;});show(i);});});
+show(0);
+})();
+</script>
+</body>
+</html>

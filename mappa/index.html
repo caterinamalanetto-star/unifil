@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi c’è nel sud del Libano, oggi e dopo il 31 dicembre – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/unifil.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../assets/unifil.js"></script>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Chi c’è nel sud del Libano, oggi e dopo il 31 dicembre</h1><p class="r-sub">Tocca le tre fasi. Mappa schematica: confini e fiume sono semplificati, i simboli non indicano basi o posizioni</p></header>
+<div class="u-steps" role="group" aria-label="Fasi">
+<button type="button" aria-pressed="true">Oggi</button><button type="button" aria-pressed="false">Dal 31 dicembre</button><button type="button" aria-pressed="false">La missione Ue</button></div>
+<p class="u-text" id="txt" aria-live="polite"></p>
+<figure class="r-chart" id="map"></figure>
+<div class="r-key" id="key"></div>
+<footer class="r-foot"><span>Fonte: Risoluzione Onu 2790; Decisione del Consiglio Ue 2026/2296; Associated Press. Cartografia: Natural Earth; tracciato del Litani semplificato da Radar</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar, fmt=function(v){return R.fmt(v,0);};
+var T=[
+"I caschi blu dell’Unifil operano tra il fiume Litani e la Linea Blu, la linea tracciata dall’Onu tra Libano e Israele. Israele occupa ancora parti di quest’area.",
+"L’Unifil smette di operare. Il ritiro avviene entro un anno: nel frattempo i caschi blu avranno compiti limitati. Nessuna nuova forza internazionale è stata decisa.",
+"La missione europea Eusm, istituita ma non ancora avviata, addestrerà le forze libanesi. All’inizio opererà a nord del Litani. A sud solo se le condizioni lo permetteranno e Beirut sarà d’accordo."];
+var K=['<span><i class="sw" style="background:var(--blue-4)"></i>Area a sud del Litani, con i caschi blu</span>',
+'<span><i class="sw sw--hatch"></i>Area che i caschi blu lasciano</span>',
+'<span><i class="sw" style="background:var(--red-4)"></i>Dove opererà all’inizio la missione Ue</span><span><i class="sw sw--hatch"></i>A sud del Litani: solo in un secondo momento</span>'];
+var step=0;
+fetch("../data/mappa.json").then(function(r){return r.json();}).then(function(D){
+var host=d3.select("#map"), k=Math.cos(33.6*Math.PI/180);
+var svg, gz;
+function P(p){return [p[0]*k*1000, -p[1]*1000];}
+function path(rings,close){return rings.map(function(r){return "M"+r.map(function(p){var q=P(p);return q[0].toFixed(1)+","+q[1].toFixed(1);}).join("L")+(close?"Z":"");}).join("");}
+var H, W;
+function view(){ // [lon0,lat0,lon1,lat1]
+ var b = step<2 ? [34.93,32.98,35.92,33.60] : [34.55,32.98,36.75,34.75];
+ var a=P([b[0],b[3]]), c=P([b[2],b[1]]), bw=c[0]-a[0], bh=c[1]-a[1];
+ var s=Math.min(W/bw,H/bh); return {s:s, x:W/2-(a[0]+bw/2)*s, y:H/2-(a[1]+bh/2)*s};
+}
+function pos(p){var v=view(), q=P(p); return [q[0]*v.s+v.x, q[1]*v.s+v.y];}
+function draw(anim){
+ var v=view(), t=anim&&!R.reduced?900:0;
+ gz.transition().duration(t).attr("transform","translate("+v.x+","+v.y+") scale("+v.s+")");
+ svg.select("#hatch").attr("patternTransform","scale("+(1/v.s)+")");
+ svg.select(".south").transition().duration(t).style("fill",step===0?"var(--blue-4)":"url(#hatch)").style("fill-opacity",step===0?0.75:1);
+ svg.select(".north").transition().duration(t).style("fill",step===2?"var(--red-4)":"var(--bg)").style("fill-opacity",step===2?0.75:1);
+ var spots=[[35.24,33.16],[35.36,33.22],[35.45,33.13],[35.55,33.27],[35.30,33.27]];
+ var h=svg.select(".helmets").selectAll("g.h").data(spots);
+ var he=h.enter().append("g").attr("class","h"); he.append("g").attr("class","u-bob").style("animation-delay",function(d,i){return (-i*0.5)+"s";}).html(U.helmet());
+ he.merge(h).transition().duration(t?1300:0).delay(function(d,i){return t&&step===1?i*180:0;})
+  .attr("transform",function(d){var p=pos(d);return "translate("+p[0]+","+(p[1]-(step===0?0:60))+")";}).style("opacity",step===0?1:0);
+ var eu=[[35.62,33.72],[35.95,34.05],[35.80,34.35],[35.78,33.90]];
+ var e=svg.select(".eu").selectAll("g.e").data(eu);
+ var ee=e.enter().append("g").attr("class","e"); ee.append("g").attr("class","u-walk").html(U.person("var(--red-2)"));
+ ee.merge(e).transition().duration(t).delay(function(d,i){return t?300+i*150:0;}).attr("transform",function(d){var p=pos(d);return "translate("+p[0]+","+(p[1]+10)+")";}).style("opacity",step===2?1:0);
+ var lab=[["Mar Mediterraneo",[35.07,33.47],[34.98,34.05],"sea"],["ISRAELE",[35.33,33.015],[35.25,33.02],""],["SIRIA",[35.86,33.38],[36.38,33.75],""],
+  ["Fiume Litani",[35.62,33.42],[35.98,33.77],"river"],["Linea Blu",[35.56,33.07],[35.50,33.04],""],["Tiro",[35.19,33.27],[35.17,33.25],"city"],["Beirut",[35.50,33.89],[35.47,33.89],"city"]];
+ var l=svg.select(".lab").selectAll("text").data(lab);
+ l.enter().append("text").text(function(d){return d[0];}).style("font-size","12px").style("paint-order","stroke").style("stroke","var(--bg)").style("stroke-width","3px")
+  .style("fill",function(d){return d[3]==="river"?"var(--blue)":d[3]?"var(--ink-2)":"var(--ink)";}).style("font-weight",function(d){return d[3]?500:600;}).style("font-style",function(d){return d[3]==="sea"||d[3]==="river"?"italic":"normal";})
+  .merge(l).attr("text-anchor",function(d){return d[0]==="Tiro"||d[0]==="Beirut"||(step===2&&(d[0]==="ISRAELE"||d[0]==="Fiume Litani"))?"end":"start";})
+  .transition().duration(t).attr("x",function(d){return pos(d[step<2?1:2])[0];}).attr("y",function(d){return pos(d[step<2?1:2])[1];})
+  .style("opacity",function(d){return d[0]==="Beirut"&&step<2?0:1;});
+ d3.select("#txt").text(T[step]); d3.select("#key").html(K[step]);
+}
+function build(){
+ W=Math.floor(host.node().clientWidth); H=Math.round(Math.min(520,Math.max(360,W*0.82)));
+ host.selectAll("svg").remove();
+ svg=host.append("svg").attr("width",W).attr("height",H).attr("role","img").style("overflow","hidden");
+ svg.append("title").text("Mappa schematica del Libano: l’area a sud del fiume Litani affidata ai caschi blu e, a nord, quella in cui opererà all’inizio la missione europea");
+ var df=svg.append("defs"), pt=df.append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",7).attr("height",7);
+ pt.append("path").attr("d","M-1 1l2 -2M0 7l7 -7M6 8l2 -2").style("stroke","var(--blue-3)").style("stroke-width",1.6);
+ svg.append("rect").attr("width",W).attr("height",H).style("fill","var(--blue-5)").style("fill-opacity",0.22);
+ gz=svg.append("g");
+ var ns="non-scaling-stroke";
+ gz.append("path").attr("d",path(D.land,true)).style("fill","var(--grey-5)").style("fill-opacity",0.6);
+ gz.append("path").attr("d",path(D.lebanon,true)).style("fill","var(--bg)");
+ gz.append("path").attr("class","north").attr("d",path(D.north,true)).style("fill","var(--bg)");
+ gz.append("path").attr("class","south").attr("d",path(D.south,true));
+ gz.append("path").attr("d",path(D.lebanon,true)).attr("vector-effect",ns).style("fill","none").style("stroke","var(--grey-2)").style("stroke-width",1);
+ gz.append("path").attr("d",path([D.litani],false)).attr("vector-effect",ns).style("fill","none").style("stroke","var(--blue-4)").style("stroke-width",4);
+ gz.append("path").attr("class","u-flow").attr("d",path([D.litani.slice().reverse()],false)).attr("vector-effect",ns).style("fill","none").style("stroke","var(--blue)").style("stroke-width",2);
+ gz.append("path").attr("d",path(D.blue,false)).attr("vector-effect",ns).style("fill","none").style("stroke","var(--blue-1)").style("stroke-width",3).style("stroke-dasharray","5 3");
+ svg.append("g").attr("class","helmets"); svg.append("g").attr("class","eu"); svg.append("g").attr("class","lab");
+ draw(false); R.scheduleHeight();
+}
+build();
+var last=W; window.addEventListener("resize",function(){var w=Math.floor(host.node().clientWidth); if(w!==last){last=w;build();}});
+d3.selectAll(".u-steps button").each(function(_,i){d3.select(this).on("click",function(){step=i;d3.selectAll(".u-steps button").attr("aria-pressed",function(__,j){return j===i;});draw(true);R.scheduleHeight();});});
+}).catch(function(e){R.fail("#map",e);});
+})();
+</script>
+</body>
+</html>

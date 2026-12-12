@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Per il nuovo segretario dell’Onu nessuno ha ancora la strada libera – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/unifil.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../assets/unifil.js"></script>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Per il nuovo segretario dell’Onu nessuno ha ancora la strada libera</h1><p class="r-sub">L’ultimo voto di prova del Consiglio di sicurezza, a fine novembre. Primi quattro candidati per consensi, su 15 Paesi</p></header>
+<figure class="r-chart" id="race"></figure>
+<div class="r-key"><span><i class="sw" style="background:var(--blue);border-radius:50%"></i>Paese favorevole</span><span><i class="sw sw--ring" style="border-color:var(--grey-light)"></i>Altri membri</span><span><i class="sw" style="background:var(--red)"></i>Voti contrari con diritto di veto</span></div>
+<p class="r-note">I voti di prova sono informali e segreti: i numeri sono quelli riportati dalla stampa. Un voto contrario di un membro permanente è letto come un possibile veto. La prossima votazione è prevista il 16 dicembre.</p>
+<footer class="r-foot"><span>Fonte: Wisevoter (10 dicembre 2026); Jerusalem Post</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar, fmt=function(v){return R.fmt(v,0);};
+R.loadCSV("../data/segretario.csv").then(function(rows){
+var host=document.getElementById("race");
+R.responsive(host,function(W,phase){
+ var rh=72, H=rows.length*rh;
+ d3.select(host).selectAll("svg").remove();
+ var svg=d3.select(host).append("svg").attr("width",W).attr("height",H).attr("role","img");
+ svg.append("title").text("Grynspan ha 11 voti favorevoli e 2 contrari di membri permanenti; nessuno dei primi quattro candidati è senza voti contrari con diritto di veto");
+ var step=Math.min(26,(W-12)/19);
+ rows.forEach(function(d,r){
+  var f=R.num(d["Favorevoli"]), v=R.num(d["Veti"]);
+  var g=svg.append("g").attr("transform","translate(0,"+r*rh+")");
+  g.append("text").attr("y",16).attr("class","series-label").text(d["Candidato"]);
+  g.append("text").attr("y",32).attr("class","series-label--sub").text(d["Paese"]+" · "+f+" favorevoli, "+v+(v===1?" contrario":" contrari")+" con veto");
+  d3.range(15).forEach(function(i){
+   var c=g.append("circle").attr("cx",step/2+i*step).attr("cy",50).attr("r",step*0.34).style("stroke-width",1.5)
+     .style("stroke",i<f?"var(--blue)":"var(--grey-light)");
+   R.enter(c,phase,function(s){s.style("fill","var(--bg)");},function(s){s.style("fill",i<f?"var(--blue)":"var(--bg)");},r*200+i*40);
+  });
+  d3.range(v).forEach(function(i){
+   var q=g.append("g").attr("transform","translate("+(step/2+(15.6+i)*step)+",50)").append("g").attr("class","u-bob").style("animation-delay",(-i*0.4-r*0.3)+"s");
+   q.append("rect").attr("x",-step*0.34).attr("y",-step*0.34).attr("width",step*0.68).attr("height",step*0.68).attr("rx",2).style("fill","var(--red)");
+  });
+ });
+});
+}).catch(function(e){R.fail("#race",e);});
+})();
+</script>
+</body>
+</html>
