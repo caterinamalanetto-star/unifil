@@ -35,9 +35,13 @@
 <script>
 (function(){
 var R=Radar, fmt=function(v){return R.fmt(v,0);};
-var sc='<path d="M0 68H728" style="stroke:var(--rule);fill:none"/>';
-for(var i=0;i<9;i++) sc+='<g transform="translate('+(150+i*52)+',68) scale(1.25)"><g class="u-walk" style="animation-delay:'+(-i*0.23)+'s">'+U.person("var(--blue)")+'</g></g>';
-d3.select("#scene").html(sc);
+function scena(){
+ var el=document.getElementById("scene"), W=Math.floor(el.getBoundingClientRect().width)||728, n=Math.max(4,Math.min(9,Math.floor(W/52))), passo=Math.min(52,(W-24)/(n-1)), x0=(W-passo*(n-1))/2;
+ var sc='<path d="M0 68H'+W+'" style="stroke:var(--rule);fill:none"/>';
+ for(var i=0;i<n;i++) sc+='<g transform="translate('+(x0+i*passo)+',68) scale(1.25)"><g class="u-walk" style="animation-delay:'+(-i*0.23)+'s">'+U.person("var(--blue)")+'</g></g>';
+ el.setAttribute("viewBox","0 0 "+W+" 84"); el.innerHTML=sc;
+}
+scena(); window.addEventListener("resize",scena);
 R.loadCSV("../data/tappe.csv").then(function(rows){
 var li=d3.select("#tl").selectAll("li").data(rows).enter().append("li").attr("class",function(d){return d.Stato;});
 var bt=li.append("button").attr("type","button").attr("aria-expanded","false");
